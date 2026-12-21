@@ -7,6 +7,7 @@ pub mod custom;
 pub mod google;
 pub mod groq;
 pub mod openai;
+pub mod openrouter;
 pub mod xai;
 
 // ---------------------------------------------------------------------------
@@ -34,6 +35,7 @@ pub fn default_models() -> std::collections::HashMap<&'static str, &'static str>
         ("groq",      groq::DEFAULT_MODEL),
         ("google",    google::DEFAULT_MODEL),
         ("xai",       xai::DEFAULT_MODEL),
+        ("openrouter", openrouter::DEFAULT_MODEL),
     ]
     .into_iter()
     .collect()
@@ -52,6 +54,10 @@ pub fn build_translator(config: &crate::config::Config) -> Arc<dyn Translator> {
         "groq"    => Arc::new(groq::GroqTranslator::new(&config.api_keys.groq, &models.groq)),
         "google"  => Arc::new(google::GoogleTranslator::new(&config.api_keys.google, &models.google)),
         "xai"     => Arc::new(xai::XaiTranslator::new(&config.api_keys.xai, &models.xai)),
+        "openrouter" => Arc::new(openrouter::OpenRouterTranslator::new(
+            &config.api_keys.openrouter,
+            &models.openrouter,
+        )),
         "custom" => {
             let cp = &config.custom_provider;
             Arc::new(custom::CustomTranslator::new(

@@ -15,11 +15,13 @@ const keyOpenai         = document.getElementById('key-openai');
 const keyGroq           = document.getElementById('key-groq');
 const keyGoogle         = document.getElementById('key-google');
 const keyXai            = document.getElementById('key-xai');
+const keyOpenrouter     = document.getElementById('key-openrouter');
 const keyAnthropicRow   = document.getElementById('key-anthropic-row');
 const keyOpenaiRow      = document.getElementById('key-openai-row');
 const keyGroqRow        = document.getElementById('key-groq-row');
 const keyGoogleRow      = document.getElementById('key-google-row');
 const keyXaiRow         = document.getElementById('key-xai-row');
+const keyOpenrouterRow  = document.getElementById('key-openrouter-row');
 const modelInput        = document.getElementById('model-input');
 const modelClearBtn     = document.getElementById('model-clear-btn');
 const modelList         = document.getElementById('model-list');
@@ -59,7 +61,7 @@ function clearDirty() {
 }
 
 // プロバイダごとのモデル値（切り替え時に保持）
-const providerModels = { anthropic: '', openai: '', groq: '', google: '', xai: '', custom: '' };
+const providerModels = { anthropic: '', openai: '', groq: '', google: '', xai: '', openrouter: '', custom: '' };
 let currentProvider = 'anthropic';
 
 // プロバイダごとのデフォルトモデル（ヒント表示用）。バックエンドから起動時に取得する
@@ -100,6 +102,7 @@ function onProviderChange() {
   keyGroqRow.style.display      = currentProvider === 'groq'      ? '' : 'none';
   keyGoogleRow.style.display    = currentProvider === 'google'    ? '' : 'none';
   keyXaiRow.style.display       = currentProvider === 'xai'       ? '' : 'none';
+  keyOpenrouterRow.style.display = currentProvider === 'openrouter' ? '' : 'none';
 
   // 該当プロバイダのモデル値をロード
   modelInput.value = providerModels[currentProvider];
@@ -110,6 +113,9 @@ function onProviderChange() {
 function updateModelHint() {
   const def = DEFAULT_MODELS[currentProvider] || '';
   modelHint.textContent = def ? `デフォルト: ${def}` : '任意のモデル名を入力してください';
+  if (currentProvider === 'openrouter' && def) {
+    modelHint.textContent = `空欄の場合は ${def}（有料）を使用します。画像入力対応のモデルを選択してください。`;
+  }
   // datalist をリセット（プロバイダが変わったので）
   modelList.innerHTML = '';
 }
@@ -136,6 +142,7 @@ async function loadConfig() {
     providerModels.groq      = config.models?.groq      ?? '';
     providerModels.google    = config.models?.google    ?? '';
     providerModels.xai       = config.models?.xai       ?? '';
+    providerModels.openrouter = config.models?.openrouter ?? '';
     providerModels.custom    = config.models?.custom    ?? '';
 
     keyAnthropic.value       = config.api_keys?.anthropic ?? '';
@@ -143,6 +150,7 @@ async function loadConfig() {
     keyGroq.value            = config.api_keys?.groq      ?? '';
     keyGoogle.value          = config.api_keys?.google    ?? '';
     keyXai.value             = config.api_keys?.xai       ?? '';
+    keyOpenrouter.value      = config.api_keys?.openrouter ?? '';
     customDisplayName.value  = config.custom_provider?.display_name ?? '';
     customApiUrl.value       = config.custom_provider?.api_url      ?? '';
     customApiKey.value       = config.custom_provider?.api_key      ?? '';
@@ -182,6 +190,7 @@ function collectConfig() {
       groq:      keyGroq.value,
       google:    keyGoogle.value,
       xai:       keyXai.value,
+      openrouter: keyOpenrouter.value.trim(),
     },
     custom_provider: {
       display_name: customDisplayName.value.trim(),
@@ -215,25 +224,32 @@ fetchModelsBtn.addEventListener('click', async () => {
   const provider = providerSel.value;
   const apiKey = provider === 'custom'
     ? customApiKey.value
-    : { anthropic: keyAnthropic.value, openai: keyOpenai.value, groq: keyGroq.value, google: keyGoogle.value, xai: keyXai.value }[provider] ?? '';
+    : {
+        anthropic: keyAnthropic.value,
+        openai: keyOpenai.value,
+        groq: keyGroq.value,
+        google: keyGoogle.value,
+        xai: keyXai.value,
+        openrouter: keyOpenrouter.value.trim(),
+      }[provider] ?? '';
   const modelsUrl = provider === 'custom' ? customModelsUrl.value.trim() : null;
 
   try {
     const models = await invoke('fetch_models', { provider, apiKey, modelsUrl });
-    const prev = modelInput.value;
-    modelInput.value = '';
+    if (provider !== currentProvider) return;
+
     models.forEach(id => {
       const opt = document.createElement('option');
       opt.value = id;
       modelList.appendChild(opt);
     });
-    // 取得したモデルに現在値が含まれていれば復元、なければ空のまま
-    if (prev && models.includes(prev)) modelInput.value = prev;
+    // OpenRouter では候補にない手入力のモデルも保持し、空欄への変更による有料モデルへの切り替えを防ぐ
+    if (provider !== 'openrouter' && !models.includes(modelInput.value)) modelInput.value = '';
     updateModelClearBtn();
     modelInput.focus();
     showSaveStatus(`モデルを ${models.length} 件取得しました`, 'ok');
   } catch (e) {
-    showSaveStatus(`モデル取得失敗: ${e}`, 'error');
+    if (provider === currentProvider) showSaveStatus(`モデル取得失敗: ${e}`, 'error');
   } finally {
     fetchModelsBtn.disabled = false;
     fetchModelsBtn.textContent = 'モデルを取得';
@@ -311,7 +327,7 @@ function showSaveStatus(msg, type) {
 function attachDirtyListeners() {
   const inputEls = [
     customDisplayName, customApiUrl, customApiKey, customModelsUrl,
-    keyAnthropic, keyOpenai, keyGroq, keyGoogle, keyXai,
+    keyAnthropic, keyOpenai, keyGroq, keyGoogle, keyXai, keyOpenrouter,
     modelInput, watchDir, oscHost, oscPort, oscAddress, oscChunkInterval,
     prompt,
   ];

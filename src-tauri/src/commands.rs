@@ -157,6 +157,9 @@ pub async fn fetch_models(
         "groq"      => fetch_openai_compat_models(crate::translator::groq::MODELS_URL, &api_key).await,
         "google"    => fetch_google_models(&api_key).await,
         "xai"       => fetch_openai_compat_models(crate::translator::xai::MODELS_URL, &api_key).await,
+        "openrouter" => {
+            fetch_openai_compat_models(crate::translator::openrouter::MODELS_URL, api_key.trim()).await
+        }
         "custom"    => {
             let url = models_url
                 .filter(|u| !u.is_empty())

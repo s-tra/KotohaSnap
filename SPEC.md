@@ -1,7 +1,7 @@
 # KotohaSnap 仕様書
 
-バージョン: 0.9.9
-最終更新: 2026-03-14
+バージョン: 1.0.3
+最終更新: 2026-12-21
 
 ---
 
@@ -24,17 +24,21 @@
 
 | プロバイダー | チャット補完 URL | モデル取得 URL | デフォルトモデル |
 |---|---|---|---|
-| Anthropic | `https://api.anthropic.com/v1/messages` | `https://api.anthropic.com/v1/models` | claude-haiku-4-5-20251001 |
-| OpenAI | `https://api.openai.com/v1/chat/completions` | `https://api.openai.com/v1/models` | gpt-4o |
-| Groq | `https://api.groq.com/openai/v1/chat/completions` | `https://api.groq.com/openai/v1/models` | meta-llama/llama-4-scout-17b-16e-instruct |
-| Google (Gemini) | `https://generativelanguage.googleapis.com/v1beta/models/{model}:generateContent?key={key}` | `https://generativelanguage.googleapis.com/v1beta/models` | gemini-flash-latest |
-| カスタム (OpenAI 互換) | ユーザー定義 | ユーザー定義（任意） | ユーザー定義 |
+| Anthropic | `https://api.anthropic.com/v1/messages` | `https://api.anthropic.com/v1/models` | `claude-haiku-5-5` |
+| OpenAI | `https://api.openai.com/v1/chat/completions` | `https://api.openai.com/v1/models` | `gpt-6-luna` |
+| Groq | `https://api.groq.com/openai/v1/chat/completions` | `https://api.groq.com/openai/v1/models` | `qwen/qwen3.8-27b` |
+| Google | `https://generativelanguage.googleapis.com/v1beta/models/{model}:generateContent?key={key}` | `https://generativelanguage.googleapis.com/v1beta/models` | `gemini-3.5-flash-lite` |
+| xAI | `https://api.x.ai/v1/chat/completions` | `https://api.x.ai/v1/models` | `grok-4.7` |
+| OpenRouter | `https://openrouter.ai/api/v1/chat/completions` | `https://openrouter.ai/api/v1/models?input_modalities=image&output_modalities=text` | `openai/gpt-6-luna`（有料） |
+| カスタム | ユーザー定義の OpenAI 互換 API | ユーザー定義（任意） | ユーザー定義 |
+
+OpenRouter の翻訳リクエストには Bearer 認証を使用する。モデル取得では画像入力とテキスト出力に対応するモデルを取得する。料金は選択したモデルに従う。
 
 **共通設定**
 
 - リクエストタイムアウト: 60 秒
 - コネクションタイムアウト: 10 秒
-- max_tokens: 1024
+- 生成トークン上限: 1024（Google は API の既定値、OpenAI・Groq・xAI は `max_completion_tokens` を使用）
 - Anthropic API バージョンヘッダー: `2023-06-01`
 
 ---
@@ -147,11 +151,13 @@ OSC 送信は `tokio::spawn` でバックグラウンド実行。`translation_do
 | `models.openai` | String | `""` | OpenAI モデル名 |
 | `models.groq` | String | `""` | Groq モデル名 |
 | `models.google` | String | `""` | Google モデル名 |
+| `models.openrouter` | String | `""` | OpenRouter モデルID（空 = `openai/gpt-6-luna`） |
 | `models.custom` | String | `""` | カスタムプロバイダーモデル名 |
 | `api_keys.anthropic` | String | `""` | Anthropic API キー |
 | `api_keys.openai` | String | `""` | OpenAI API キー |
 | `api_keys.groq` | String | `""` | Groq API キー |
 | `api_keys.google` | String | `""` | Google API キー |
+| `api_keys.openrouter` | String | `""` | OpenRouter API キー |
 | `custom_provider.display_name` | String | `""` | カスタムプロバイダーの表示名 |
 | `custom_provider.api_url` | String | `""` | チャット補完エンドポイント URL |
 | `custom_provider.api_key` | String | `""` | カスタムプロバイダー API キー |
@@ -453,7 +459,7 @@ Web Audio API による生成音（外部ファイルなし）：
 | 項目 | 値 |
 |---|---|
 | パッケージ名 | kotoha-snap |
-| バージョン | 0.9.9 |
+| バージョン | 1.0.3 |
 | ライセンス | MIT |
 | Tauri | 2.10.3 |
 | Rust edition | 2021 |

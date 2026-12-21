@@ -34,12 +34,13 @@
         <h2>プロバイダー設定</h2>
 
         <select id="provider" class="input">
-          <option value="google">Google (Gemini)</option>
-          <option value="openai">OpenAI (GPT)</option>
-          <option value="anthropic">Anthropic (Claude)</option>
-          <option value="groq">Groq (LLaMA)</option>
-          <option value="xai">xAI (Grok)</option>
-          <option value="custom">カスタム (OpenAI 互換)</option>
+          <option value="google">Google</option>
+          <option value="openai">OpenAI</option>
+          <option value="anthropic">Anthropic</option>
+          <option value="groq">Groq</option>
+          <option value="xai">xAI</option>
+          <option value="openrouter">OpenRouter</option>
+          <option value="custom">カスタム</option>
         </select>
 
         <!-- カスタムプロバイダー設定（custom 選択時のみ表示） -->
@@ -85,6 +86,10 @@
           <label class="field" id="key-xai-row" style="display:none">
             <span>xAI</span>
             <input type="password" id="key-xai" class="input" placeholder="xai-…">
+          </label>
+          <label class="field" id="key-openrouter-row" style="display:none">
+            <span>OpenRouter</span>
+            <input type="password" id="key-openrouter" class="input" placeholder="sk-or-v1-…">
           </label>
         </div>
 

@@ -12,7 +12,7 @@ const CONNECT_TIMEOUT_SECS: u64 = 10;
 
 pub const API_BASE: &str = "https://generativelanguage.googleapis.com/v1beta/models";
 pub const MODELS_URL: &str = "https://generativelanguage.googleapis.com/v1beta/models";
-pub const DEFAULT_MODEL: &str = "gemini-flash-latest";
+pub const DEFAULT_MODEL: &str = "gemini-3.5-flash-lite";
 
 // ---------------------------------------------------------------------------
 // リクエスト / レスポンス型

@@ -52,6 +52,8 @@ pub struct ProviderModels {
     #[serde(default)]
     pub xai: String,
     #[serde(default)]
+    pub openrouter: String,
+    #[serde(default)]
     pub custom: String,
 }
 
@@ -67,6 +69,8 @@ pub struct ApiKeys {
     pub google: String,
     #[serde(default)]
     pub xai: String,
+    #[serde(default)]
+    pub openrouter: String,
 }
 
 #[derive(Serialize, Deserialize, Clone, Debug)]
@@ -194,4 +198,39 @@ pub fn save_config(config: &Config) -> Result<()> {
 
     tracing::info!("設定を保存しました: {}", path.display());
     Ok(())
+}
+
+#[cfg(test)]
+mod tests {
+    use super::*;
+
+    #[test]
+    fn openrouter_settings_preserve_existing_config() -> Result<()> {
+        let mut config: Config = toml::from_str(
+            r#"
+provider = "google"
+
+[models]
+google = "gemini-flash-latest"
+
+[api_keys]
+google = "test-google-key"
+"#,
+        )?;
+        assert_eq!(config.provider, "google");
+        assert!(config.models.openrouter.is_empty());
+        assert!(config.api_keys.openrouter.is_empty());
+
+        config.provider = "openrouter".into();
+        config.models.openrouter = "openai/gpt-4o-mini".into();
+        config.api_keys.openrouter = "test-openrouter-key".into();
+        let restored: Config = toml::from_str(&toml::to_string(&config)?)?;
+
+        assert_eq!(restored.provider, "openrouter");
+        assert_eq!(restored.models.openrouter, config.models.openrouter);
+        assert_eq!(restored.api_keys.openrouter, config.api_keys.openrouter);
+        assert_eq!(restored.models.google, "gemini-flash-latest");
+        assert_eq!(restored.api_keys.google, "test-google-key");
+        Ok(())
+    }
 }

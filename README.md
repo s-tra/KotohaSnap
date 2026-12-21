@@ -18,11 +18,15 @@ VRChat のスクリーンショットを自動検出し、テキストを翻訳�
 
 | プロバイダー | 備考                                         |
 |---|--------------------------------------------|
-| Google (Gemini) | デフォルトモデル: `gemini-flash-latest`            |
-| OpenAI (GPT) | デフォルトモデル: `gpt-4o`                         |
-| Anthropic (Claude) | デフォルトモデル: `claude-haiku-4-5-20251001`      |
-| Groq (LLaMA) | デフォルトモデル: `llama-4-scout-17b-16e-instruct` |
-| カスタム (OpenAI 互換) | ローカルLLM等に対応                                |
+| Google | デフォルトモデル: `gemini-3.5-flash-lite` |
+| OpenAI | デフォルトモデル: `gpt-6-luna` |
+| Anthropic | デフォルトモデル: `claude-haiku-5-5` |
+| Groq | デフォルトモデル: `qwen/qwen3.8-27b` |
+| xAI | デフォルトモデル: `grok-4.7` |
+| OpenRouter | デフォルトモデル: `openai/gpt-6-luna`（有料） |
+| カスタム | OpenAI 互換 API に対応。モデルは手入力 |
+
+デフォルトモデルは 2026 年 12 月時点の選定です。モデルを設定済みの場合は、モデル欄を空にして保存すると新しいデフォルトが使われます。
 
 ## インストール
 
@@ -39,7 +43,11 @@ VRChat のスクリーンショットを自動検出し、テキストを翻訳�
 5. 「設定を保存」をクリック
 6. VRChat の設定で OSC を有効化（`Action Menu → Options → OSC → Enable`）
 
+### OpenRouter を使う場合
 
+設定で **OpenRouter** を選び、[OpenRouter で発行した API キー](https://openrouter.ai/keys)を入力してください。
+「モデルを取得」を押すと、画像入力とテキスト出力に対応するモデルを選べます。モデルIDの手入力も可能です。
+モデル欄を空にして保存すると、有料の `openai/gpt-6-luna` が使われます。料金は選択したモデルによって異なります。
 
 ## 使い方
 

@@ -12,7 +12,7 @@ const CONNECT_TIMEOUT_SECS: u64 = 10;
 
 const API_URL: &str = "https://api.openai.com/v1/chat/completions";
 pub const MODELS_URL: &str = "https://api.openai.com/v1/models";
-pub const DEFAULT_MODEL: &str = "gpt-4o";
+pub const DEFAULT_MODEL: &str = "gpt-6-luna";
 const MAX_TOKENS: u32 = 1024;
 
 // ---------------------------------------------------------------------------
@@ -22,7 +22,9 @@ const MAX_TOKENS: u32 = 1024;
 #[derive(Serialize)]
 struct Request<'a> {
     model: &'a str,
-    max_tokens: u32,
+    max_completion_tokens: u32,
+    #[serde(skip_serializing_if = "Option::is_none")]
+    reasoning_effort: Option<&'static str>,
     messages: Vec<Message<'a>>,
 }
 
@@ -96,7 +98,8 @@ impl Translator for OpenAITranslator {
 
         let body = Request {
             model: &self.model,
-            max_tokens: MAX_TOKENS,
+            max_completion_tokens: MAX_TOKENS,
+            reasoning_effort: (self.model == DEFAULT_MODEL).then_some("none"),
             messages: vec![Message {
                 role: "user",
                 content: vec![
